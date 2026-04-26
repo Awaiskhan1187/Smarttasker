@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartTasker</title>
+  <link rel="stylesheet" href="index.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<!-- ═══════════════════════ AUTH SECTION ═══════════════════════ -->
+<section id="auth-section">
+  <div class="auth-card">
+    <h1>SmartTasker</h1>
+    <p>Manage tasks, collaborate with your team</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register')">Sign Up</button>
+    </div>
+    <div id="auth-alert"></div>
+
+    <!-- Login Form -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary btn-full" onclick="login()">Sign In</button>
+      <p style="text-align:center;margin-top:1rem;font-size:.82rem;color:var(--muted)">Demo: admin@smarttasker.com / password123</p>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-form" class="hidden">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Alice Smith" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Min 6 characters" />
+      </div>
+      <button class="btn btn-primary btn-full" onclick="register()">Create Account</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ APP SECTION ═══════════════════════ -->
+<section id="app-section" class="hidden">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">SmartTasker</div>
+    <div class="nav-group">
+      <p>Main</p>
+      <div class="nav-item active" onclick="showPage('dashboard')">Dashboard</div>
+      <div class="nav-item" onclick="showPage('tasks')"> My Tasks</div>
+      <div class="nav-item" onclick="showPage('board')"> Task Board</div>
+    </div>
+    <div class="nav-group">
+      <p>Collaboration</p>
+      <div class="nav-item" onclick="showPage('teams')">Teams</div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="avatar" id="sidebar-avatar">U</div>
+        <div>
+          <div class="user-name" id="sidebar-name">User</div>
+          <div class="user-email" id="sidebar-email">user@email.com</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-full mt-2" onclick="logout()" style="font-size:.8rem;padding:.45rem;">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Dashboard -->
+    <div id="page-dashboard">
+      <div class="page-header">
+        <h2 id="dash-greeting">Good morning!</h2>
+        <p>Here's your task overview for today</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="stat-total">0</div><div class="stat-label">Total Tasks</div></div>
+        <div class="stat-card"><div class="stat-val" id="stat-todo" style="color:#64748b">0</div><div class="stat-label">To Do</div></div>
+        <div class="stat-card"><div class="stat-val" id="stat-progress" style="color:#1d4ed8">0</div><div class="stat-label">In Progress</div></div>
+        <div class="stat-card"><div class="stat-val" id="stat-done" style="color:#15803d">0</div><div class="stat-label">Done</div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+          <strong>Overall Progress</strong>
+          <span id="stat-pct" style="font-size:.85rem;color:var(--muted)">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div style="margin-top:1.25rem">
+          <strong style="font-size:.9rem">Recent Tasks</strong>
+          <div id="recent-tasks" style="margin-top:.5rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks List -->
+    <div id="page-tasks" class="hidden">
+      <div class="page-header flex justify-between items-center">
+        <div><h2>My Tasks</h2><p>Create, edit, and manage your tasks</p></div>
+        <button class="btn btn-primary" onclick="openTaskModal()">+ New Task</button>
+      </div>
+      <div class="flex gap-2 mb-2" style="flex-wrap:wrap">
+        <select id="filter-status" onchange="renderTaskList()" style="width:auto;padding:.4rem .7rem;font-size:.85rem">
+          <option value="">All Statuses</option>
+          <option value="todo">To Do</option>
+          <option value="in-progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+        <select id="filter-priority" onchange="renderTaskList()" style="width:auto;padding:.4rem .7rem;font-size:.85rem">
+          <option value="">All Priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div id="task-list"></div>
+    </div>
+
+    <!-- Kanban Board -->
+    <div id="page-board" class="hidden">
+      <div class="page-header flex justify-between items-center">
+        <div><h2>Task Board</h2><p>Kanban view of all tasks</p></div>
+        <button class="btn btn-primary" onclick="openTaskModal()">+ New Task</button>
+      </div>
+      <div class="board">
+        <div class="column">
+          <div class="column-header">To Do <span class="col-badge" id="cnt-todo">0</span></div>
+          <div id="col-todo"></div>
+        </div>
+        <div class="column">
+          <div class="column-header">In Progress <span class="col-badge" id="cnt-progress">0</span></div>
+          <div id="col-progress"></div>
+        </div>
+        <div class="column">
+          <div class="column-header">Done <span class="col-badge" id="cnt-done">0</span></div>
+          <div id="col-done"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teams -->
+    <div id="page-teams" class="hidden">
+      <div class="page-header flex justify-between items-center">
+        <div><h2>Teams</h2><p>Collaborate with your teammates</p></div>
+        <button class="btn btn-primary" onclick="openTeamModal()">+ New Team</button>
+      </div>
+      <div id="teams-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem"></div>
+    </div>
+  </main>
+</section>
+
+<!-- ═══ TASK MODAL ═══ -->
+<div id="task-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="task-modal-title">New Task</h3>
+      <button class="close-btn" onclick="closeTaskModal()">✕</button>
+    </div>
+    <div id="task-modal-alert"></div>
+    <div class="form-group">
+      <label>Title *</label>
+      <input type="text" id="task-title" placeholder="Task title" />
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="task-desc" placeholder="What needs to be done?"></textarea>
+    </div>
+    <div class="flex gap-2">
+      <div class="form-group w-full">
+        <label>Status</label>
+        <select id="task-status">
+          <option value="todo">To Do</option>
+          <option value="in-progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="form-group w-full">
+        <label>Priority</label>
+        <select id="task-priority">
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Due Date</label>
+      <input type="date" id="task-due" />
+    </div>
+    <div class="form-group">
+      <label>Attach File</label>
+      <input type="file" id="task-file" />
+    </div>
+    <div class="flex gap-2" style="justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()" id="task-save-btn">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TEAM MODAL ═══ -->
+<div id="team-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New Team</h3>
+      <button class="close-btn" onclick="closeTeamModal()">✕</button>
+    </div>
+    <div id="team-modal-alert"></div>
+    <div class="form-group">
+      <label>Team Name *</label>
+      <input type="text" id="team-name" placeholder="e.g. Frontend Team" />
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="team-desc" placeholder="What does this team work on?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Add Member by Email</label>
+      <input type="email" id="team-member-email" placeholder="colleague@example.com" />
+    </div>
+    <div class="flex gap-2" style="justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeTeamModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTeam()">Create Team</button>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>
